@@ -1,1276 +1,227 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DayJaCh — 매일 말씀 일본어 · 중국어 카드</title>
-<meta name="description" content="매일 아침 일본어·중국어(간체) 성경 구절을 3D 플립 카드, 단어별 검색, JSON 백업, 단어장 PDF로 익히는 학습 앱">
-<meta name="theme-color" content="#3B4CCA">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DayJaCh">
-<meta property="og:type" content="website">
-<meta property="og:title" content="DayJaCh — 매일 말씀 일본어 · 중국어 카드">
-<meta property="og:description" content="플립 카드, 단어별 토큰 검색, JSON 내보내기, 단어장 PDF 출력을 한 화면에 담은 모바일 성경 어학 카드">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DayJaCh">
-<meta name="twitter:description" content="매일 아침 일본어 · 중국어 간체 성경 해설 카드앱">
-<meta property="og:url" content="https://githubjoshuapark.github.io/DayJaCh/">
-<meta property="og:image" content="https://githubjoshuapark.github.io/DayJaCh/og-image.png">
-<meta name="twitter:image" content="https://githubjoshuapark.github.io/DayJaCh/og-image.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
---bg: #F6F5F1;
---surface: #FFFFFF;
---surface-soft: #F1EFEA;
---text: #1B1E28;
---muted: #666B7A;
---accent: #3B4CCA;
---accent-soft: #EEF0FD;
---border: #E4E2DC;
---danger: #B42318;
---shadow: 0 10px 30px rgba(27, 30, 40, 0.08);
---radius: 22px;
-}
-* {
-box-sizing: border-box;
--webkit-tap-highlight-color: transparent;
-}
-html, body {
-margin: 0;
-padding: 0;
-background: var(--bg);
-color: var(--text);
-font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "PingFang SC", "Hiragino Sans", sans-serif;
-min-height: 100vh;
-overflow-x: hidden;
-}
-button {
-font-family: inherit;
-touch-action: manipulation;
-user-select: none;
-cursor: pointer;
-}
-.app {
-max-width: 480px;
-margin: 0 auto;
-padding: 16px 16px 32px;
-min-height: 100vh;
-display: flex;
-flex-direction: column;
-gap: 14px;
-}
-/* Top bar */
-.topbar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-}
-.brand {
-display: flex;
-align-items: center;
-gap: 10px;
-}
-.brand-badge {
-width: 34px;
-height: 34px;
-border-radius: 10px;
-background: var(--accent);
-color: #FFFFFF;
-font-weight: 700;
-font-size: 13px;
-display: grid;
-place-items: center;
-letter-spacing: -0.02em;
-}
-.brand-title {
-font-size: 19px;
-font-weight: 700;
-letter-spacing: -0.02em;
-margin: 0;
-}
-.top-actions {
-display: flex;
-align-items: center;
-gap: 6px;
-}
-.pill-btn {
-border: 1px solid var(--border);
-background: var(--surface);
-color: var(--text);
-border-radius: 999px;
-padding: 7px 12px;
-font-size: 13px;
-font-weight: 600;
-transition: transform 0.12s ease, background 0.15s ease;
-}
-.pill-btn:active {
-transform: scale(0.95);
-}
-.icon-btn {
-border: 1px solid var(--border);
-background: var(--surface);
-color: var(--text);
-width: 36px;
-height: 36px;
-border-radius: 999px;
-font-size: 17px;
-font-weight: 700;
-display: grid;
-place-items: center;
-line-height: 1;
-transition: transform 0.12s ease;
-}
-.icon-btn:active {
-transform: scale(0.94);
-}
-/* Search */
-.search-wrap {
-position: relative;
-display: flex;
-align-items: center;
-}
-.search-input {
-width: 100%;
-border: 1px solid var(--border);
-background: var(--surface);
-color: var(--text);
-border-radius: 14px;
-padding: 12px 38px 12px 14px;
-font-size: 15px;
-outline: none;
-transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.search-input:focus {
-border-color: var(--accent);
-box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.12);
-}
-.clear-btn {
-position: absolute;
-right: 10px;
-border: none;
-background: transparent;
-color: var(--muted);
-font-size: 16px;
-padding: 4px 6px;
-display: none;
-}
-.clear-btn.visible {
-display: block;
-}
-.token-bar {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-min-height: 0;
-}
-.token-chip {
-background: var(--accent-soft);
-color: var(--accent);
-font-size: 12px;
-font-weight: 600;
-padding: 4px 10px;
-border-radius: 999px;
-}
-.token-count {
-font-size: 12px;
-color: var(--muted);
-padding: 4px 2px;
-}
-/* 3D Flip Card */
-.scene {
-perspective: 1200px;
-flex: 1;
-display: flex;
-flex-direction: column;
-}
-.card-3d {
-position: relative;
-width: 100%;
-min-height: 455px;
-transform-style: preserve-3d;
-transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.card-3d.is-flipped {
-transform: rotateY(180deg);
-}
-.card-face {
-position: absolute;
-inset: 0;
-backface-visibility: hidden;
--webkit-backface-visibility: hidden;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-box-shadow: var(--shadow);
-padding: 22px 20px;
-display: flex;
-flex-direction: column;
-overflow-y: auto;
-}
-.card-front {
-justify-content: space-between;
-cursor: pointer;
-}
-.card-back {
-transform: rotateY(180deg);
-gap: 12px;
-}
-.meta-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-flex-wrap: wrap;
-}
-.date-tag {
-font-size: 12px;
-font-weight: 600;
-color: var(--muted);
-}
-.theme-pill {
-background: var(--accent-soft);
-color: var(--accent);
-font-size: 12px;
-font-weight: 600;
-padding: 4px 10px;
-border-radius: 999px;
-}
-.front-body {
-margin: auto 0;
-padding: 18px 0;
-display: flex;
-flex-direction: column;
-gap: 16px;
-}
-.ref-title {
-font-size: 26px;
-font-weight: 700;
-letter-spacing: -0.02em;
-margin: 0;
-color: var(--accent);
-}
-.verse-ko {
-font-size: 19px;
-line-height: 1.55;
-font-weight: 600;
-margin: 0;
-word-break: keep-all;
-}
-.verse-en {
-font-size: 14px;
-line-height: 1.55;
-color: var(--muted);
-margin: 0;
-}
-.flip-hint {
-text-align: center;
-font-size: 13px;
-font-weight: 600;
-color: var(--accent);
-background: var(--accent-soft);
-padding: 10px 14px;
-border-radius: 12px;
-}
-/* Back tabs */
-.lang-tabs {
-display: flex;
-background: var(--surface-soft);
-border-radius: 12px;
-padding: 4px;
-gap: 4px;
-}
-.lang-tab {
-flex: 1;
-border: none;
-background: transparent;
-color: var(--muted);
-padding: 8px 10px;
-border-radius: 9px;
-font-size: 14px;
-font-weight: 600;
-transition: background 0.15s ease, color 0.15s ease;
-}
-.lang-tab.active {
-background: var(--surface);
-color: var(--accent);
-box-shadow: 0 2px 6px rgba(27, 30, 40, 0.06);
-}
-.back-verse {
-background: var(--surface-soft);
-border-radius: 14px;
-padding: 12px 14px;
-font-size: 16px;
-line-height: 1.6;
-font-weight: 600;
-margin: 0;
-}
-.back-section {
-display: flex;
-flex-direction: column;
-gap: 6px;
-}
-.sec-label {
-font-size: 12px;
-font-weight: 700;
-color: var(--accent);
-letter-spacing: 0.01em;
-}
-.chunk-item {
-border-left: 3px solid var(--accent-soft);
-padding: 4px 0 4px 10px;
-display: flex;
-flex-direction: column;
-gap: 2px;
-}
-.chunk-main {
-font-size: 15px;
-font-weight: 600;
-}
-.chunk-sub {
-font-size: 13px;
-color: var(--muted);
-line-height: 1.45;
-}
-.vocab-list {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-}
-.vocab-chip {
-background: var(--surface-soft);
-border: 1px solid var(--border);
-border-radius: 10px;
-padding: 5px 9px;
-font-size: 12px;
-line-height: 1.35;
-}
-.pattern-list {
-margin: 0;
-padding-left: 16px;
-font-size: 13px;
-line-height: 1.55;
-color: var(--text);
-}
-.back-footer {
-margin-top: auto;
-padding-top: 6px;
-}
-.flip-back-btn {
-width: 100%;
-border: 1px solid var(--border);
-background: var(--surface-soft);
-color: var(--text);
-border-radius: 12px;
-padding: 10px;
-font-size: 13px;
-font-weight: 600;
-}
-/* Navigation bar */
-.nav-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-}
-.nav-btn {
-flex: 1;
-border: 1px solid var(--border);
-background: var(--surface);
-color: var(--text);
-border-radius: 14px;
-padding: 12px 14px;
-font-size: 14px;
-font-weight: 600;
-transition: transform 0.12s ease;
-}
-.nav-btn:disabled {
-opacity: 0.4;
-cursor: not-allowed;
-}
-.nav-btn:not(:disabled):active {
-transform: scale(0.96);
-}
-.nav-count {
-font-size: 14px;
-font-weight: 700;
-color: var(--muted);
-min-width: 58px;
-text-align: center;
-}
-/* Empty state */
-.empty-card {
-background: var(--surface);
-border: 1px dashed var(--border);
-border-radius: var(--radius);
-padding: 40px 20px;
-text-align: center;
-color: var(--muted);
-display: flex;
-flex-direction: column;
-gap: 10px;
-align-items: center;
-}
-/* Modal / Drawer */
-.overlay {
-position: fixed;
-inset: 0;
-background: rgba(27, 30, 40, 0.45);
-display: none;
-align-items: flex-end;
-justify-content: center;
-z-index: 50;
-padding: 12px;
-}
-.overlay.open {
-display: flex;
-}
-.sheet {
-background: var(--surface);
-width: 100%;
-max-width: 480px;
-border-radius: 22px;
-padding: 20px;
-display: flex;
-flex-direction: column;
-gap: 12px;
-max-height: 85vh;
-overflow-y: auto;
-box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
-}
-.sheet-title {
-font-size: 17px;
-font-weight: 700;
-margin: 0;
-display: flex;
-align-items: center;
-justify-content: space-between;
-}
-.menu-btn {
-width: 100%;
-border: 1px solid var(--border);
-background: var(--surface-soft);
-color: var(--text);
-border-radius: 14px;
-padding: 13px 16px;
-font-size: 14px;
-font-weight: 600;
-text-align: left;
-display: flex;
-align-items: center;
-justify-content: space-between;
-}
-.menu-btn.primary {
-background: var(--accent);
-color: #FFFFFF;
-border-color: var(--accent);
-}
-.json-area {
-width: 100%;
-min-height: 150px;
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 10px;
-font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-font-size: 12px;
-resize: vertical;
-}
-.toast {
-position: fixed;
-bottom: 24px;
-left: 50%;
-transform: translateX(-50%) translateY(20px);
-background: #1B1E28;
-color: #FFFFFF;
-font-size: 13px;
-font-weight: 600;
-padding: 10px 16px;
-border-radius: 999px;
-opacity: 0;
-pointer-events: none;
-transition: opacity 0.2s ease, transform 0.2s ease;
-z-index: 100;
-white-space: nowrap;
-}
-.toast.show {
-opacity: 1;
-transform: translateX(-50%) translateY(0);
-}
-/* Printable vocabulary sheet */
-#printSheet {
-display: none;
-}
-@media print {
-body {
-background: #FFFFFF;
-}
-.app, .overlay, .toast {
-display: none !important;
-}
-#printSheet {
-display: block !important;
-padding: 12mm 10mm;
-color: #111;
-}
-.print-header {
-border-bottom: 2px solid #3B4CCA;
-padding-bottom: 8px;
-margin-bottom: 14px;
-}
-.print-header h1 {
-margin: 0 0 4px;
-font-size: 20px;
-color: #3B4CCA;
-}
-.print-header p {
-margin: 0;
-font-size: 12px;
-color: #555;
-}
-.print-block {
-margin-bottom: 18px;
-page-break-inside: avoid;
-}
-.print-block h2 {
-margin: 0 0 6px;
-font-size: 14px;
-background: #F1EFEA;
-padding: 6px 10px;
-border-radius: 6px;
-}
-.print-table {
-width: 100%;
-border-collapse: collapse;
-font-size: 11px;
-}
-.print-table th, .print-table td {
-border: 1px solid #D5D2CA;
-padding: 6px 8px;
-text-align: left;
-vertical-align: top;
-}
-.print-table th {
-background: #EEF0FD;
-font-weight: 700;
-}
-}
-@media (prefers-reduced-motion: reduce) {
-.card-3d {
-transition: none;
-}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DayJaCh — 매일 말씀 일본어 · 중국어 카드</title>
+  <meta name="description" content="매일 아침 일본어·중국어(간체) 성경 구절을 3D 플립 카드, 단어별 검색, JSON 내보내기, 단어장 PDF로 익히는 학습 앱">
+  <meta name="theme-color" content="#3B4CCA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DayJaCh">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://githubjoshuapark.github.io/DayJaCh/">
+  <meta property="og:title" content="DayJaCh — 매일 말씀 일본어 · 중국어 카드">
+  <meta property="og:description" content="플립 카드, 단어별 토큰 검색, JSON 내보내기, 단어장 PDF 출력을 한 화면에 담은 모바일 성경 어학 카드">
+  <meta property="og:image" content="https://githubjoshuapark.github.io/DayJaCh/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DayJaCh">
+  <meta name="twitter:description" content="매일 아침 일본어 · 중국어 간체 성경 해설 카드앱">
+  <meta name="twitter:image" content="https://githubjoshuapark.github.io/DayJaCh/og-image.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#F6F5F1; --surface:#FFFFFF; --soft:#F1EFEA; --text:#1B1E28; --muted:#666B7A; --accent:#3B4CCA; --accent-soft:#EEF0FD; --border:#E4E2DC; --shadow:0 10px 30px rgba(27,30,40,.08); --radius:22px; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Inter',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","PingFang SC","Hiragino Sans",sans-serif; min-height:100vh; overflow-x:hidden; }
+    button { font-family:inherit; touch-action:manipulation; user-select:none; cursor:pointer; }
+    .app { max-width:480px; margin:0 auto; padding:16px 16px 32px; min-height:100vh; display:flex; flex-direction:column; gap:14px; }
+    .topbar,.top-actions,.brand,.meta-row,.nav-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { justify-content:flex-start; gap:10px; }
+    .brand-badge { width:34px; height:34px; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; font-size:13px; display:grid; place-items:center; }
+    .brand-title { font-size:19px; font-weight:700; margin:0; letter-spacing:-.02em; }
+    .pill-btn,.icon-btn { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:999px; font-weight:600; transition:transform .12s ease; }
+    .pill-btn { padding:7px 12px; font-size:13px; }
+    .icon-btn { width:36px; height:36px; font-size:17px; display:grid; place-items:center; line-height:1; }
+    .pill-btn:active,.icon-btn:active,.nav-btn:not(:disabled):active { transform:scale(.95); }
+    .search-wrap { position:relative; display:flex; align-items:center; }
+    .search-input { width:100%; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:14px; padding:12px 38px 12px 14px; font-size:15px; outline:none; }
+    .search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,76,202,.12); }
+    .clear-btn { position:absolute; right:10px; border:none; background:transparent; color:var(--muted); font-size:16px; padding:4px 6px; display:none; }
+    .clear-btn.visible { display:block; }
+    .token-bar { display:flex; flex-wrap:wrap; gap:6px; }
+    .token-chip,.theme-pill { background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; }
+    .token-count,.date-tag { font-size:12px; color:var(--muted); font-weight:600; }
+    .scene { perspective:1200px; flex:1; display:flex; flex-direction:column; }
+    .card-3d { position:relative; width:100%; min-height:460px; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.22,1,.36,1); }
+    .card-3d.is-flipped { transform:rotateY(180deg); }
+    .card-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 20px; display:flex; flex-direction:column; overflow-y:auto; }
+    .card-front { justify-content:space-between; cursor:pointer; }
+    .card-back { transform:rotateY(180deg); gap:12px; }
+    .front-body { margin:auto 0; padding:18px 0; display:flex; flex-direction:column; gap:16px; }
+    .ref-title { font-size:26px; font-weight:700; margin:0; color:var(--accent); letter-spacing:-.02em; }
+    .verse-ko { font-size:19px; line-height:1.55; font-weight:600; margin:0; word-break:keep-all; }
+    .verse-en { font-size:14px; line-height:1.55; color:var(--muted); margin:0; }
+    .flip-hint { text-align:center; font-size:13px; font-weight:600; color:var(--accent); background:var(--accent-soft); padding:10px 14px; border-radius:12px; }
+    .lang-tabs { display:flex; background:var(--soft); border-radius:12px; padding:4px; gap:4px; }
+    .lang-tab { flex:1; border:none; background:transparent; color:var(--muted); padding:8px 10px; border-radius:9px; font-size:14px; font-weight:600; }
+    .lang-tab.active { background:var(--surface); color:var(--accent); box-shadow:0 2px 6px rgba(27,30,40,.06); }
+    .back-verse { background:var(--soft); border-radius:14px; padding:12px 14px; font-size:16px; line-height:1.6; font-weight:600; margin:0; }
+    .back-section { display:flex; flex-direction:column; gap:6px; }
+    .sec-label { font-size:12px; font-weight:700; color:var(--accent); }
+    .chunk-item { border-left:3px solid var(--accent-soft); padding:4px 0 4px 10px; display:flex; flex-direction:column; gap:2px; }
+    .chunk-main { font-size:15px; font-weight:600; }
+    .chunk-sub { font-size:13px; color:var(--muted); line-height:1.45; }
+    .vocab-list { display:flex; flex-wrap:wrap; gap:6px; }
+    .vocab-chip { background:var(--soft); border:1px solid var(--border); border-radius:10px; padding:5px 9px; font-size:12px; }
+    .pattern-list { margin:0; padding-left:16px; font-size:13px; line-height:1.55; }
+    .flip-back-btn { width:100%; border:1px solid var(--border); background:var(--soft); color:var(--text); border-radius:12px; padding:10px; font-size:13px; font-weight:600; margin-top:auto; }
+    .nav-btn { flex:1; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:14px; padding:12px 14px; font-size:14px; font-weight:600; }
+    .nav-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .nav-count { font-size:14px; font-weight:700; color:var(--muted); min-width:58px; text-align:center; }
+    .empty-card { background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius); padding:40px 20px; text-align:center; color:var(--muted); display:flex; flex-direction:column; gap:10px; align-items:center; }
+    .overlay { position:fixed; inset:0; background:rgba(27,30,40,.45); display:none; align-items:flex-end; justify-content:center; z-index:50; padding:12px; }
+    .overlay.open { display:flex; }
+    .sheet { background:var(--surface); width:100%; max-width:480px; border-radius:22px; padding:20px; display:flex; flex-direction:column; gap:12px; max-height:85vh; overflow-y:auto; }
+    .sheet-title { font-size:17px; font-weight:700; margin:0; display:flex; align-items:center; justify-content:space-between; }
+    .menu-btn { width:100%; border:1px solid var(--border); background:var(--soft); color:var(--text); border-radius:14px; padding:13px 16px; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:space-between; }
+    .menu-btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .json-area { width:100%; min-height:150px; border:1px solid var(--border); border-radius:12px; padding:10px; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#1B1E28; color:#fff; font-size:13px; font-weight:600; padding:10px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:100; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    #printSheet { display:none; }
+    @media print {
+      body { background:#fff; }
+      .app,.overlay,.toast { display:none !important; }
+      #printSheet { display:block !important; padding:12mm 10mm; color:#111; }
+      .print-header { border-bottom:2px solid #3B4CCA; padding-bottom:8px; margin-bottom:14px; }
+      .print-header h1 { margin:0 0 4px; font-size:20px; color:#3B4CCA; }
+      .print-block { margin-bottom:18px; page-break-inside:avoid; }
+      .print-block h2 { margin:0 0 6px; font-size:14px; background:#F1EFEA; padding:6px 10px; border-radius:6px; }
+      .print-table { width:100%; border-collapse:collapse; font-size:11px; }
+      .print-table th,.print-table td { border:1px solid #D5D2CA; padding:6px 8px; text-align:left; vertical-align:top; }
+      .print-table th { background:#EEF0FD; }
+    }
+    @media (prefers-reduced-motion:reduce) { .card-3d { transition:none; } }
+  </style>
 </head>
+
 <body>
-<div class="app">
-<header class="topbar">
-<div class="brand">
-<div class="brand-badge">DJC</div>
-<h1 class="brand-title">DayJaCh</h1>
-</div>
-<div class="top-actions">
-<button id="langToggle" class="pill-btn" type="button">한 / En</button>
-<button id="menuBtn" class="icon-btn" type="button" aria-label="더보기">···</button>
-</div>
-</header>
-<div class="search-wrap">
-<input id="searchInput" class="search-input" type="search" placeholder="단어 검색 (예: 力量 힘 強)">
-<button id="clearSearch" class="clear-btn" type="button" aria-label="지우기">×</button>
-</div>
-<div id="tokenBar" class="token-bar"></div>
-<main id="cardArea" class="scene"></main>
-<nav class="nav-row">
-<button id="prevBtn" class="nav-btn" type="button">◀ 이전</button>
-<div id="navCount" class="nav-count">1 / 3</div>
-<button id="nextBtn" class="nav-btn" type="button">다음 ▶</button>
-</nav>
-</div>
-<!-- More Menu Sheet -->
-<div id="menuOverlay" class="overlay" role="dialog" aria-modal="true">
-<div class="sheet">
-<h2 class="sheet-title">
-<span id="menuTitle">더보기 · 자료 관리</span>
-<button id="closeMenu" class="icon-btn" type="button" aria-label="닫기">×</button>
-</h2>
-<button id="pdfBtn" class="menu-btn primary" type="button">
-<span id="pdfLabel">단어장 PDF 다운로드 (인쇄 저장)</span>
-<span>PDF</span>
-</button>
-<button id="exportJsonBtn" class="menu-btn" type="button">
-<span id="exportLabel">자료 내보내기 (JSON 파일)</span>
-<span>↓</span>
-</button>
-<button id="copyJsonBtn" class="menu-btn" type="button">
-<span id="copyLabel">JSON 클립보드 복사</span>
-<span>⧉</span>
-</button>
-<button id="openImportBtn" class="menu-btn" type="button">
-<span id="importOpenLabel">새 말씀 JSON 추가 / 불러오기</span>
-<span>+</span>
-</button>
-<button id="resetDataBtn" class="menu-btn" type="button">
-<span id="resetLabel">기본 말씀 자료로 초기화</span>
-<span>↺</span>
-</button>
-</div>
-</div>
-<!-- Import JSON Sheet -->
-<div id="importOverlay" class="overlay" role="dialog" aria-modal="true">
-<div class="sheet">
-<h2 class="sheet-title">
-<span id="importTitle">JSON 자료 추가</span>
-<button id="closeImport" class="icon-btn" type="button" aria-label="닫기">×</button>
-</h2>
-<p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45;" id="importHint">
-매일 아침 받은 JSON 객체(또는 배열)를 붙여넣고 추가하세요. 같은 id가 있으면 최신 내용으로 업데이트됩니다.
-</p>
-<textarea id="jsonInput" class="json-area" placeholder='[{"id": "2027-01-01", "date": "2027-01-01", ...}]'></textarea>
-<button id="applyImportBtn" class="menu-btn primary" type="button">
-<span id="applyImportLabel">적용하고 저장하기</span>
-<span>✓</span>
-</button>
-</div>
-</div>
-<!-- Printable Vocabulary Sheet -->
-<section id="printSheet"></section>
-<div id="toast" class="toast"></div>
-<script>
-const STORAGE_KEY = "dayjach_cards_v1";
-const DEFAULT_CARDS = [
-{
-id: "2026-12-31",
-date: "2026-12-31",
-weekday: "목",
-progress: "Day 3 / 60",
-track: "신앙의 항해자 기본",
-themeKo: "능력",
-themeEn: "His Strength",
-refKo: "빌 4:13",
-refEn: "Philippians 4:13",
-verseKo: "내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라",
-verseEn: "I can do all this through him who gives me strength.",
-ja: {
-version: "口語訳",
-text: "わたしを強くして下さるかたによって、何事でもすることができる。",
-translation: "나를 강하게 해 주시는 분을 통하여, 나는 어떤 일이든지 할 수 있다.",
-chunks: [
-{ text: "わたしを 強くして 下さるかたに よって、", reading: "와타시오 츠요쿠 시테 쿠다사루 카타니 욧테", meaning: "나를 강하게 해 주시는 분을 통해서" },
-{ text: "何事でも することが できる。", reading: "나니고토데모 스루 코토가 데키루", meaning: "어떤 일이든지 할 수 있다" }
-],
-vocab: [
-{ word: "強い", reading: "つよい", meaning: "강하다 (強 강할 강)" },
-{ word: "下さる", reading: "くださる", meaning: "주시다 (높임말)" },
-{ word: "何事", reading: "なにごと", meaning: "어떤 일 (何 어찌 하 · 事 일 사)" }
-],
-patterns: [
-"〜てくださる (~해 주시다)",
-"〜によって (~에 의하여, ~을 통하여)",
-"〜ことができる (~할 수 있다)"
-]
-},
-zh: {
-version: "和合本",
-text: "我靠着那加给我力量的，凡事都能做。",
-translation: "나는 내게 힘을 더해 주시는 그분을 의지하여, 모든 일을 다 할 수 있다.",
-chunks: [
-{ text: "我 靠着 那 加给我 力量的", pinyin: "wǒ kào zhe nà jiā gěi wǒ lì liàng de", hangul: "워 카오저 나 지아게이 워 리리앙 더", meaning: "내게 힘을 더해 주시는 그분을 의지하여" },
-{ text: "凡事 都 能 做", pinyin: "fán shì dōu néng zuò", hangul: "판스 떠우 넝 쭤", meaning: "모든 일을 다 할 수 있다" }
-],
-vocab: [
-{ word: "靠着", pinyin: "kào zhe", meaning: "~에 의지하여" },
-{ word: "力量", pinyin: "lì liàng", meaning: "힘, 역량 (力 힘 력 · 量 헤아릴 량)" },
-{ word: "凡事", pinyin: "fán shì", meaning: "모든 일 (凡 무릇 범 · 事 일 사)" },
-{ word: "能做", pinyin: "néng zuò", meaning: "할 수 있다 (能 가능 능)" }
-],
-phrases: [
-{ text: "加油！", pinyin: "jiā yóu!", hangul: "지아요우!", meaning: "힘내! 파이팅!" },
-{ text: "我能做到。", pinyin: "wǒ néng zuò dào.", hangul: "워 넝 쭤따오.", meaning: "나 해낼 수 있어." },
-{ text: "靠你了。", pinyin: "kào nǐ le.", hangul: "카오 니 러.", meaning: "당신만 믿을게요." }
-]
-}
-},
-{
-id: "2026-12-30",
-date: "2026-12-30",
-weekday: "수",
-progress: "Day 3 / 60",
-track: "신앙의 항해자 기본",
-themeKo: "능력",
-themeEn: "His Strength",
-refKo: "사 41:10",
-refEn: "Isaiah 41:10",
-verseKo: "두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라 내가 너를 굳세게 하리라 참으로 너를 도와주리라 참으로 나의 의로운 오른손으로 너를 붙들리라",
-verseEn: "So do not fear, for I am with you; do not be dismayed, for I am your God. I will strengthen you and help you; I will uphold you with my righteous right hand.",
-ja: {
-version: "口語訳",
-text: "恐れてはならない、わたしはあなたと共にいる。驚いてはならない、わたしはあなたの神である。わたしはあなたを強くし、あなたを助け、わが勝利の右の手をもって、あなたを支える。",
-translation: "두려워하지 말라, 내가 너와 함께 있다. 놀라지 말라, 나는 너의 하나님이다. 내가 너를 강하게 하고 너를 도우며, 나의 승리의 오른손으로 너를 붙들어 주겠다.",
-chunks: [
-{ text: "恐れてはならない、わたしはあなたと共にいる。", reading: "오소레테와 나라나이, 와타시와 아나타토 토모니 이루", meaning: "두려워해서는 안 된다, 나는 너와 함께 있다" },
-{ text: "驚いてはならない、わたしはあなたの神である。", reading: "오도로이테와 나라나이, 와타시와 아나타노 카미데 아루", meaning: "놀라서는 안 된다, 나는 너의 하나님이다" },
-{ text: "わたしはあなたを強くし、あなたを助け、", reading: "와타시와 아나타오 츠요쿠 시, 아나타오 타스케", meaning: "나는 너를 강하게 하고 너를 도우며" },
-{ text: "わが勝利の右の手をもって、あなたを支える。", reading: "와가 쇼오리노 미기노 테오 못테, 아나타오 사사에루", meaning: "나의 승리의 오른손으로 너를 붙들어 준다" }
-],
-vocab: [
-{ word: "恐れる", reading: "おそれる", meaning: "두려워하다 (恐 두려울 공)" },
-{ word: "驚く", reading: "おどろく", meaning: "놀라다 (驚 놀랄 경)" },
-{ word: "助ける", reading: "たすける", meaning: "돕다 (助 도울 조)" },
-{ word: "支える", reading: "ささえる", meaning: "지탱하다 (支 지탱할 지)" }
-],
-patterns: [
-"〜てはならない (~해서는 안 된다)",
-"〜と共にいる (~와 함께 있다)",
-"〜をもって (~을 가지고, ~으로)"
-]
-},
-zh: {
-version: "和合本",
-text: "你不要害怕，因为我与你同在；不要惊惶，因为我是你的神。我必坚固你，我必帮助你，我必用我公义的右手扶持你。",
-translation: "너는 두려워하지 말라, 내가 너와 함께 있기 때문이라. 놀라지 말라, 나는 너의 하나님이니라. 내가 반드시 너를 굳세게 하고, 도우며, 나의 의로운 오른손으로 너를 붙들어 주리라.",
-chunks: [
-{ text: "你 不要 害怕", pinyin: "nǐ bú yào hài pà", hangul: "니 부야오 하이파", meaning: "너는 두려워하지 마라" },
-{ text: "因为 我 与你 同在", pinyin: "yīn wèi wǒ yǔ nǐ tóng zài", hangul: "인웨이 워 위 니 통짜이", meaning: "내가 너와 함께 있으니까" },
-{ text: "不要 惊惶", pinyin: "bú yào jīng huáng", hangul: "부야오 징황", meaning: "놀라지 마라" },
-{ text: "因为 我 是 你的 神", pinyin: "yīn wèi wǒ shì nǐ de shén", hangul: "인웨이 워 스 니더 선", meaning: "나는 너의 하나님이니까" },
-{ text: "我 必 坚固 你", pinyin: "wǒ bì jiān gù nǐ", hangul: "워 비 지엔구 니", meaning: "내가 반드시 너를 굳세게 하리라" },
-{ text: "我 必 帮助 你", pinyin: "wǒ bì bāng zhù nǐ", hangul: "워 비 방주 니", meaning: "내가 반드시 너를 도우리라" },
-{ text: "我 必 用我 公义的 右手 扶持 你", pinyin: "wǒ bì yòng wǒ gōng yì de yòu shǒu fú chí nǐ", hangul: "워 비 용 워 공이더 여우서우 푸츠 니", meaning: "나의 의로운 오른손으로 너를 붙들리라" }
-],
-vocab: [
-{ word: "害怕", pinyin: "hài pà", meaning: "두려워하다 (害 해할 해 · 怕 두려워할 파)" },
-{ word: "同在", pinyin: "tóng zài", meaning: "함께 있다 (同 같을 동 · 在 있을 재)" },
-{ word: "坚固", pinyin: "jiān gù", meaning: "굳건하게 하다 (坚 굳을 견 · 固 굳을 고)" },
-{ word: "扶持", pinyin: "fú chí", meaning: "붙들어 지탱하다 (扶 붙들 부 · 持 가질 지)" }
-],
-phrases: [
-{ text: "别害怕！", pinyin: "bié hài pà!", hangul: "비에 하이파!", meaning: "걱정/무서워하지 마!" },
-{ text: "谢谢你的帮助。", pinyin: "xiè xie nǐ de bāng zhù.", hangul: "씨에씨에 니더 방주.", meaning: "도와주셔서 감사합니다." },
-{ text: "我跟你在一起。", pinyin: "wǒ gēn nǐ zài yì qǐ.", hangul: "워 건 니 짜이 이치.", meaning: "제가 당신과 함께 있어요." }
-]
-}
-},
-{
-id: "2026-12-30-rom12-2",
-date: "2026-12-30",
-weekday: "수",
-progress: "보너스",
-track: "개인 묵상",
-themeKo: "변화",
-themeEn: "Renewal",
-refKo: "롬 12:2",
-refEn: "Romans 12:2",
-verseKo: "너희는 이 세대를 본받지 말고 오직 마음을 새롭게 함으로 변화를 받아 하나님의 선하시고 기뻐하시고 온전하신 뜻이 무엇인지 분별하도록 하라",
-verseEn: "Do not conform to the pattern of this world, but be transformed by the renewing of your mind.",
-ja: {
-version: "新共同訳 계열",
-text: "あなたがたは、この世と妥協してはならない。むしろ、心を新たにすることによって、造りかえられ、何が神の御旨であるか、何が善であって、神に喜ばれ、かつ全きことであるかを、わきまえ知るべきである。",
-translation: "여러분은 이 세상과 타협해서는 안 됩니다. 오히려 마음을 새롭게 함으로써 새로워져서, 무엇이 하나님의 뜻인지, 무엇이 선하고 하나님이 기뻐하시며 온전한 것인지 분별하여 알아야 합니다.",
-chunks: [
-{ text: "あなたがたは、この世と 妥協してはならない。", reading: "아나타가타와, 코노 요토 다쿄오시테와 나라나이", meaning: "여러분은 이 세상과 타협해서는 안 된다" },
-{ text: "むしろ、心を 新たにすることによって、造りかえられ、", reading: "무시로, 코코로오 아라타니 스루 코토니 욧테, 츠쿠리카에라레", meaning: "오히려 마음을 새롭게 함으로써 변화되어" },
-{ text: "何が 神の 御旨であるか、", reading: "나니가 카미노 미무네데 아루카", meaning: "무엇이 하나님의 뜻인지" },
-{ text: "何が 善であって、神に 喜ばれ、かつ 全きことであるかを、わきまえ知るべきである。", reading: "나니가 젠데 앗테, 카미니 요로코바레, 카츠 맛타키 코토데 아루카오, 와키마에 시루베키데 아루", meaning: "무엇이 선하고 기뻐하시며 온전한지 분별하여 알아야 한다" }
-],
-vocab: [
-{ word: "妥協", reading: "だきょう", meaning: "타협 (妥 온당할 타 · 協 화합할 협)" },
-{ word: "御旨", reading: "みむね", meaning: "하나님의 뜻" },
-{ word: "善", reading: "ぜん", meaning: "선, 착함 (善 착할 선)" },
-{ word: "全き", reading: "まったき", meaning: "온전한 (全 온전할 전)" }
-],
-patterns: [
-"〜てはならない (~하면 안 된다)",
-"〜ことによって (~함으로써)",
-"〜べきである (~해야 한다)"
-]
-},
-zh: {
-version: "和合本",
-text: "不要效法这个世界，只要心意更新而变化，叫你们察验何为神的善良、纯全、可喜悦的旨意。",
-translation: "이 세상을 본받지 말고, 오직 마음을 새롭게 하여 변화를 받아, 하나님의 선하고 온전하며 기뻐하시는 뜻이 무엇인지 분별하라.",
-chunks: [
-{ text: "不要 效法 这个 世界", pinyin: "bú yào xiào fǎ zhè ge shì jiè", hangul: "부야오 시아오파 쩌거 스지에", meaning: "이 세상을 본받지 마라" },
-{ text: "只要 心意 更新 而 变化", pinyin: "zhǐ yào xīn yì gēng xīn ér biàn huà", hangul: "즈야오 신이 껑신 얼 비엔화", meaning: "오직 마음을 새롭게 하여 변화되어" },
-{ text: "察验 何为 神的 旨意", pinyin: "chá yàn hé wéi shén de zhǐ yì", hangul: "차옌 허웨이 선더 즈이", meaning: "하나님의 뜻이 무엇인지 분별하라" }
-],
-vocab: [
-{ word: "世界", pinyin: "shì jiè", meaning: "세계 (世 세상 세 · 界 지경 계)" },
-{ word: "更新", pinyin: "gēng xīn", meaning: "새롭게 하다 (更 다시 갱 · 新 새 신)" },
-{ word: "变化", pinyin: "biàn huà", meaning: "변화 (變 변할 변 · 化 될 화)" },
-{ word: "旨意", pinyin: "zhǐ yì", meaning: "뜻 (旨 뜻 지 · 意 뜻 의)" }
-],
-phrases: [
-{ text: "别担心。", pinyin: "bié dān xīn.", hangul: "비에 단신.", meaning: "걱정하지 마." },
-{ text: "重新开始！", pinyin: "chóng xīn kāi shǐ!", hangul: "총신 카이스!", meaning: "새롭게 다시 시작하자!" }
-]
-}
-}
-];
-const I18N = {
-ko: {
-searchPlaceholder: "단어 검색 (예: 力量 힘 強)",
-flipHint: "탭하여 일본어 · 중국어 해설 보기",
-flipBack: "앞면 말씀으로 돌아가기",
-prev: "◀ 이전",
-next: "다음 ▶",
-jaTab: "日本語",
-zhTab: "中文(간체)",
-trans: "자연스러운 해석",
-chunks: "끊어 읽기 · 발음",
-vocab: "핵심 한자 · 단어",
-patterns: "핵심 문법 패턴 3개",
-phrases: "일상생활 관련 표현",
-empty: "검색어와 일치하는 말씀 카드가 없습니다.",
-resetSearch: "검색 지우기",
-menuTitle: "더보기 · 자료 관리",
-pdfLabel: "단어장 PDF 다운로드 (인쇄 저장)",
-exportLabel: "자료 내보내기 (JSON 파일)",
-copyLabel: "JSON 클립보드 복사",
-importOpenLabel: "새 말씀 JSON 추가 / 불러오기",
-resetLabel: "기본 말씀 자료로 초기화",
-importTitle: "JSON 자료 추가",
-importHint: "매일 아침 받은 JSON 객체(또는 배열)를 붙여넣고 추가하세요. 같은 id가 있으면 최신 내용으로 업데이트됩니다.",
-applyImportLabel: "적용하고 저장하기",
-matchCount: (n) => ${n}건 일치,
-exported: "dayjach_data.json 파일을 내보냈습니다.",
-copied: "JSON을 복사했습니다.",
-imported: (n) => ${n}건의 말씀을 저장했습니다.,
-badJson: "올바른 JSON 형식이 아닙니다.",
-resetDone: "기본 말씀 자료로 되돌렸습니다."
-},
-en: {
-searchPlaceholder: "Search words (e.g. 力量 strength 強)",
-flipHint: "Tap to view Japanese & Chinese breakdown",
-flipBack: "Back to front verse",
-prev: "◀ Prev",
-next: "Next ▶",
-jaTab: "日本語",
-zhTab: "中文 (Simp.)",
-trans: "Translation",
-chunks: "Chunked Reading",
-vocab: "Key Kanji / Hanzi",
-patterns: "3 Key Grammar Patterns",
-phrases: "Everyday Expressions",
-empty: "No cards match your search tokens.",
-resetSearch: "Clear search",
-menuTitle: "More · Data",
-pdfLabel: "Download Vocab PDF (Print)",
-exportLabel: "Export Data (JSON)",
-copyLabel: "Copy JSON",
-importOpenLabel: "Add / Import JSON",
-resetLabel: "Reset to Default Cards",
-importTitle: "Import JSON Cards",
-importHint: "Paste a daily JSON object or array. Matching IDs are updated cleanly.",
-applyImportLabel: "Apply & Save",
-matchCount: (n) => ${n} match${n === 1 ? &quot;&quot; : &quot;es&quot;},
-exported: "Exported dayjach_data.json.",
-copied: "JSON copied to clipboard.",
-imported: (n) => Saved ${n} card(s).,
-badJson: "Invalid JSON format.",
-resetDone: "Reset to default cards."
-}
-};
-const state = {
-cards: loadCards(),
-uiLang: "ko",
-backLang: "ja",
-query: "",
-currentIndex: 0,
-flipped: false
-};
-function loadCards() {
-try {
-const raw = localStorage.getItem(STORAGE_KEY);
-if (raw) {
-const parsed = JSON.parse(raw);
-if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-}
-} catch (e) {}
-return JSON.parse(JSON.stringify(DEFAULT_CARDS));
-}
-function saveCards() {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cards));
-} catch (e) {}
-}
-function tokenize(str) {
-return (str || "")
-.toLowerCase()
-.split(/[\s,.;:!?()[]{}"'·/]+/)
-.map(t => t.trim())
-.filter(Boolean);
-}
-function buildSearchBlob(card) {
-const parts = [
-card.date, card.track, card.themeKo, card.themeEn,
-card.refKo, card.refEn, card.verseKo, card.verseEn,
-card.ja?.text, card.ja?.translation,
-...(card.ja?.chunks || []).flatMap(c => [c.text, c.reading, c.meaning]),
-...(card.ja?.vocab || []).flatMap(v => [v.word, v.reading, v.meaning]),
-...(card.ja?.patterns || []),
-card.zh?.text, card.zh?.translation,
-...(card.zh?.chunks || []).flatMap(c => [c.text, c.pinyin, c.hangul, c.meaning]),
-...(card.zh?.vocab || []).flatMap(v => [v.word, v.pinyin, v.meaning]),
-...(card.zh?.phrases || []).flatMap(p => [p.text, p.pinyin, p.hangul, p.meaning])
-];
-return parts.filter(Boolean).join(" ").toLowerCase();
-}
-function getFilteredCards() {
-const tokens = tokenize(state.query);
-if (tokens.length === 0) return state.cards;
-return state.cards.filter(card => {
-const blob = buildSearchBlob(card);
-return tokens.every(tok => blob.includes(tok));
-});
-}
-function esc(s) {
-return String(s ?? "")
-.replace(/&/g, "&amp;")
-.replace(/</g, "&lt;")
-.replace(/>/g, "&gt;")
-.replace(/"/g, "&quot;");
-}
-function showToast(msg) {
-const el = document.getElementById("toast");
-el.textContent = msg;
-el.classList.add("show");
-clearTimeout(showToast._t);
-showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
-}
-function renderLabels() {
-const t = I18N[state.uiLang];
-document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-document.getElementById("prevBtn").textContent = t.prev;
-document.getElementById("nextBtn").textContent = t.next;
-document.getElementById("menuTitle").textContent = t.menuTitle;
-document.getElementById("pdfLabel").textContent = t.pdfLabel;
-document.getElementById("exportLabel").textContent = t.exportLabel;
-document.getElementById("copyLabel").textContent = t.copyLabel;
-document.getElementById("importOpenLabel").textContent = t.importOpenLabel;
-document.getElementById("resetLabel").textContent = t.resetLabel;
-document.getElementById("importTitle").textContent = t.importTitle;
-document.getElementById("importHint").textContent = t.importHint;
-document.getElementById("applyImportLabel").textContent = t.applyImportLabel;
-document.getElementById("langToggle").textContent = state.uiLang === "ko" ? "한 / En" : "En / 한";
-}
-function render() {
-renderLabels();
-const t = I18N[state.uiLang];
-const filtered = getFilteredCards();
-const tokens = tokenize(state.query);
-document.getElementById("clearSearch").classList.toggle("visible", state.query.length > 0);
-const tokenBar = document.getElementById("tokenBar");
-if (tokens.length > 0) {
-tokenBar.innerHTML =
-tokens.map(tok => &lt;span class=&quot;token-chip&quot;&gt;#${esc(tok)}&lt;/span&gt;).join("") +
-&lt;span class=&quot;token-count&quot;&gt;${esc(t.matchCount(filtered.length))}&lt;/span&gt;;
-} else {
-tokenBar.innerHTML = "";
-}
-if (state.currentIndex >= filtered.length) {
-state.currentIndex = Math.max(0, filtered.length - 1);
-}
-const cardArea = document.getElementById("cardArea");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-const navCount = document.getElementById("navCount");
-if (filtered.length === 0) {
-cardArea.innerHTML =  &lt;div class=&quot;empty-card&quot;&gt; &lt;div&gt;${esc(t.empty)}&lt;/div&gt; &lt;button id=&quot;emptyClearBtn&quot; class=&quot;pill-btn&quot; type=&quot;button&quot;&gt;${esc(t.resetSearch)}&lt;/button&gt; &lt;/div&gt;;
-document.getElementById("emptyClearBtn").addEventListener("click", () => {
-state.query = "";
-document.getElementById("searchInput").value = "";
-state.currentIndex = 0;
-state.flipped = false;
-render();
-});
-navCount.textContent = "0 / 0";
-prevBtn.disabled = true;
-nextBtn.disabled = true;
-return;
-}
-const card = filtered[state.currentIndex];
-const isJa = state.backLang === "ja";
-const backContent = isJa
-? &lt;p class=&quot;back-verse&quot;&gt;${esc(card.ja.text)}&lt;/p&gt; &lt;div class=&quot;back-section&quot;&gt; &lt;div class=&quot;sec-label&quot;&gt;${esc(t.trans)}&lt;/div&gt; &lt;div class=&quot;chunk-sub&quot; style=&quot;color:var(--text);&quot;&gt;${esc(card.ja.translation)}&lt;/div&gt; &lt;/div&gt; &lt;div class=&quot;back-section&quot;&gt; &lt;div class=&quot;sec-label&quot;&gt;${esc(t.chunks)}&lt;/div&gt; ${card.ja.chunks.map(c =&gt;
-<div class="chunk-item">
-<div class="chunk-main">{esc(c.text)}&lt;/div&gt;
-&lt;div class=&quot;chunk-sub&quot;&gt;{esc(c.reading)} · {esc(c.meaning)}&lt;/div&gt;
-&lt;/div&gt;`).join(&quot;&quot;)}
-&lt;/div&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.vocab)}&lt;/div&gt;
-&lt;div class=&quot;vocab-list&quot;&gt;
-${card.ja.vocab.map(v =&gt; `&lt;span class=&quot;vocab-chip&quot;&gt;&lt;strong&gt;{esc(v.word)}</strong>({esc(v.reading)}) ${esc(v.meaning)}&lt;/span&gt;`).join(&quot;&quot;)}
-&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.patterns)}&lt;/div&gt;
-&lt;ul class=&quot;pattern-list&quot;&gt;
-${card.ja.patterns.map(p =&gt; `&lt;li&gt;${esc(p)}&lt;/li&gt;`).join(&quot;&quot;)}
-&lt;/ul&gt;
-&lt;/div&gt;`
-\bm{: `}
-&lt;p class=&quot;back-verse&quot;&gt;${esc(card.zh.text)}&lt;/p&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.trans)}&lt;/div&gt;
-&lt;div class=&quot;chunk-sub&quot; style=&quot;color:var(--text);&quot;&gt;${esc(card.zh.translation)}&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.chunks)}&lt;/div&gt;
-${card.zh.chunks.map(c =&gt; `
-&lt;div class=&quot;chunk-item&quot;&gt;
-&lt;div class=&quot;chunk-main&quot;&gt;{esc(c.text)}</div>
-<div class="chunk-sub">{esc(c.pinyin)} · ${esc(c.hangul)}&lt;/div&gt;
-&lt;div class=&quot;chunk-sub&quot;&gt;${esc(c.meaning)}&lt;/div&gt;
-&lt;/div&gt;`).join(&quot;&quot;)}
-&lt;/div&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.vocab)}&lt;/div&gt;
-&lt;div class=&quot;vocab-list&quot;&gt;
-${card.zh.vocab.map(v =&gt; `&lt;span class=&quot;vocab-chip&quot;&gt;&lt;strong&gt;{esc(v.word)}</strong>({esc(v.pinyin)}) ${esc(v.meaning)}&lt;/span&gt;`).join(&quot;&quot;)}
-&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;back-section&quot;&gt;
-&lt;div class=&quot;sec-label&quot;&gt;${esc(t.phrases)}&lt;/div&gt;
-&lt;ul class=&quot;pattern-list&quot;&gt;
-${card.zh.phrases.map(p =&gt; `&lt;li&gt;&lt;strong&gt;${esc(p.text)}&lt;/strong&gt; ({esc(p.pinyin)} · ${esc(p.hangul)}) — ${esc(p.meaning)}</li>).join(&quot;&quot;)} &lt;/ul&gt; &lt;/div&gt;;
-cardArea.innerHTML = `
-<div id="flipCard" class="card-3d {state.flipped ? &quot;is-flipped&quot; : &quot;&quot;}&quot;&gt;
-&lt;div id=&quot;cardFront&quot; class=&quot;card-face card-front&quot;&gt;
-&lt;div class=&quot;meta-row&quot;&gt;
-&lt;span class=&quot;date-tag&quot;&gt;{esc(card.date)} ({esc(card.weekday)}) · ${esc(card.progress)}&lt;/span&gt;
-&lt;span class=&quot;theme-pill&quot;&gt;${esc(state.uiLang === &quot;ko&quot; ? card.themeKo : card.themeEn)}&lt;/span&gt;
-&lt;/div&gt;
-&lt;div class=&quot;front-body&quot;&gt;
-&lt;h2 class=&quot;ref-title&quot;&gt;{esc(state.uiLang === "ko" ? card.refKo : card.refEn)}</h2>
-<p class="verse-ko">{esc(card.verseKo)}&lt;/p&gt;
-&lt;p class=&quot;verse-en&quot;&gt;{esc(card.verseEn)}</p>
-</div>
-<div class="flip-hint">${esc(t.flipHint)}</div>
-</div>
-<div class="card-face card-back">
-<div class="lang-tabs">
-<button id="tabJa" class="lang-tab {isJa ? &quot;active&quot; : &quot;&quot;}&quot; type=&quot;button&quot;&gt;{esc(t.jaTab)}</button>
-<button id="tabZh" class="lang-tab {!isJa ? &quot;active&quot; : &quot;&quot;}&quot; type=&quot;button&quot;&gt;{esc(t.zhTab)}</button>
-</div>
-\bm{{backContent}}
-&lt;div class=&quot;back-footer&quot;&gt;
-&lt;button id=&quot;flipBackBtn&quot; class=&quot;flip-back-btn&quot; type=&quot;button&quot;&gt;{esc(t.flipBack)}</button>
-</div>
-</div>
-</div>`;
-document.getElementById("cardFront").addEventListener("click", () => {
-state.flipped = true;
-document.getElementById("flipCard").classList.add("is-flipped");
-});
-document.getElementById("flipBackBtn").addEventListener("click", () => {
-state.flipped = false;
-document.getElementById("flipCard").classList.remove("is-flipped");
-});
-document.getElementById("tabJa").addEventListener("click", () => {
-state.backLang = "ja";
-render();
-});
-document.getElementById("tabZh").addEventListener("click", () => {
-state.backLang = "zh";
-render();
-});
-navCount.textContent = ${state.currentIndex + 1} / ${filtered.length};
-prevBtn.disabled = state.currentIndex <= 0;
-nextBtn.disabled = state.currentIndex >= filtered.length - 1;
-}
-function buildPrintSheet() {
-const sheet = document.getElementById("printSheet");
-const now = new Date().toISOString().slice(0, 10);
-sheet.innerHTML = &lt;div class=&quot;print-header&quot;&gt; &lt;h1&gt;DayJaCh — 일본어 · 중국어(간체) 말씀 단어장&lt;/h1&gt; &lt;p&gt;생성일: ${esc(now)} · 총 ${state.cards.length}개 말씀 카드&lt;/p&gt; &lt;/div&gt; ${state.cards.map(c =&gt;
-<div class="print-block">
-<h2>${esc(c.date)} · \bm{{esc(c.refKo)} (}{esc(c.refEn)}) — {esc(c.themeKo)}&lt;/h2&gt;
-&lt;p style=&quot;font-size:11px;margin:4px 0 8px;&quot;&gt;{esc(c.verseKo)}</p>
-<table class="print-table">
-<thead>
-<tr>
-<th style="width:14%;">언어</th>
-<th style="width:24%;">단어 / 표현</th>
-<th style="width:26%;">읽기 / 병음</th>
-<th>뜻 / 메모</th>
-</tr>
-</thead>
-<tbody>
-${(c.ja?.vocab || []).map(v =>  &lt;tr&gt; &lt;td&gt;日本語&lt;/td&gt; &lt;td&gt;&lt;strong&gt;${esc(v.word)}&lt;/strong&gt;&lt;/td&gt; &lt;td&gt;${esc(v.reading)}&lt;/td&gt; &lt;td&gt;${esc(v.meaning)}&lt;/td&gt; &lt;/tr&gt;).join("")}
-${(c.zh?.vocab || []).map(v =>  &lt;tr&gt; &lt;td&gt;中文(간체)&lt;/td&gt; &lt;td&gt;&lt;strong&gt;${esc(v.word)}&lt;/strong&gt;&lt;/td&gt; &lt;td&gt;${esc(v.pinyin)}&lt;/td&gt; &lt;td&gt;${esc(v.meaning)}&lt;/td&gt; &lt;/tr&gt;).join("")}
-${(c.zh?.phrases || []).map(p =>  &lt;tr&gt; &lt;td&gt;中文 회화&lt;/td&gt; &lt;td&gt;&lt;strong&gt;${esc(p.text)}&lt;/strong&gt;&lt;/td&gt; &lt;td&gt;${esc(p.pinyin)} (${esc(p.hangul)})&lt;/td&gt; &lt;td&gt;${esc(p.meaning)}&lt;/td&gt; &lt;/tr&gt;).join("")}
-</tbody>
-</table>
-</div>).join(&quot;&quot;)};
-}
-function exportJsonFile() {
-const dataStr = JSON.stringify(state.cards, null, 2);
-const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "dayjach_data.json";
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-setTimeout(() => URL.revokeObjectURL(url), 1000);
-showToast(I18N[state.uiLang].exported);
-}
-function copyJson() {
-const dataStr = JSON.stringify(state.cards, null, 2);
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(dataStr).then(() => {
-showToast(I18N[state.uiLang].copied);
-}).catch(() => fallbackCopy(dataStr));
-} else {
-fallbackCopy(dataStr);
-}
-}
-function fallbackCopy(text) {
-const ta = document.createElement("textarea");
-ta.value = text;
-ta.style.position = "fixed";
-ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-try { document.execCommand("copy"); } catch (e) {}
-document.body.removeChild(ta);
-showToast(I18N[state.uiLang].copied);
-}
-function applyImport() {
-const raw = document.getElementById("jsonInput").value.trim();
-if (!raw) return;
-try {
-const parsed = JSON.parse(raw);
-const list = Array.isArray(parsed) ? parsed : [parsed];
-let count = 0;
-list.forEach(item => {
-if (!item || !item.id || !item.refKo) return;
-const idx = state.cards.findIndex(c => c.id === item.id);
-if (idx >= 0) {
-state.cards[idx] = item;
-} else {
-state.cards.unshift(item);
-}
-count++;
-});
-if (count === 0) throw new Error("empty");
-saveCards();
-document.getElementById("importOverlay").classList.remove("open");
-document.getElementById("jsonInput").value = "";
-state.currentIndex = 0;
-state.flipped = false;
-render();
-showToast(I18N[state.uiLang].imported(count));
-} catch (e) {
-showToast(I18N[state.uiLang].badJson);
-}
-}
-// Event bindings
-document.getElementById("langToggle").addEventListener("click", () => {
-state.uiLang = state.uiLang === "ko" ? "en" : "ko";
-render();
-});
-document.getElementById("searchInput").addEventListener("input", (e) => {
-state.query = e.target.value;
-state.currentIndex = 0;
-state.flipped = false;
-render();
-});
-document.getElementById("clearSearch").addEventListener("click", () => {
-state.query = "";
-document.getElementById("searchInput").value = "";
-state.currentIndex = 0;
-state.flipped = false;
-render();
-});
-document.getElementById("prevBtn").addEventListener("click", () => {
-if (state.currentIndex > 0) {
-state.currentIndex--;
-state.flipped = false;
-render();
-}
-});
-document.getElementById("nextBtn").addEventListener("click", () => {
-const filtered = getFilteredCards();
-if (state.currentIndex < filtered.length - 1) {
-state.currentIndex++;
-state.flipped = false;
-render();
-}
-});
-document.getElementById("menuBtn").addEventListener("click", () => {
-document.getElementById("menuOverlay").classList.add("open");
-});
-document.getElementById("closeMenu").addEventListener("click", () => {
-document.getElementById("menuOverlay").classList.remove("open");
-});
-document.getElementById("menuOverlay").addEventListener("click", (e) => {
-if (e.target.id === "menuOverlay") e.target.classList.remove("open");
-});
-document.getElementById("pdfBtn").addEventListener("click", () => {
-document.getElementById("menuOverlay").classList.remove("open");
-buildPrintSheet();
-setTimeout(() => window.print(), 100);
-});
-document.getElementById("exportJsonBtn").addEventListener("click", () => {
-exportJsonFile();
-document.getElementById("menuOverlay").classList.remove("open");
-});
-document.getElementById("copyJsonBtn").addEventListener("click", () => {
-copyJson();
-document.getElementById("menuOverlay").classList.remove("open");
-});
-document.getElementById("openImportBtn").addEventListener("click", () => {
-document.getElementById("menuOverlay").classList.remove("open");
-document.getElementById("importOverlay").classList.add("open");
-});
-document.getElementById("closeImport").addEventListener("click", () => {
-document.getElementById("importOverlay").classList.remove("open");
-});
-document.getElementById("importOverlay").addEventListener("click", (e) => {
-if (e.target.id === "importOverlay") e.target.classList.remove("open");
-});
-document.getElementById("applyImportBtn").addEventListener("click", applyImport);
-document.getElementById("resetDataBtn").addEventListener("click", () => {
-state.cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
-saveCards();
-state.currentIndex = 0;
-state.flipped = false;
-document.getElementById("menuOverlay").classList.remove("open");
-render();
-showToast(I18N[state.uiLang].resetDone);
-});
-// Auto-detect language from query string or browser
-(function initLang() {
-try {
-const qp = new URLSearchParams(window.location.search).get("lang");
-if (qp === "ko" || qp === "en") state.uiLang = qp;
-else if ((navigator.language || "").toLowerCase().startsWith("en")) state.uiLang = "en";
-} catch (e) {}
-})();
-// Sync latest cards from data.json when served over HTTP(S)
-async function syncRemoteData() {
-try {
-const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
-if (!res.ok) return;
-const remote = await res.json();
-if (!Array.isArray(remote) || remote.length === 0) return;
-const map = new Map();
-remote.forEach(item => { if (item && item.id) map.set(item.id, item); });
-state.cards.forEach(item => { if (item && item.id && !map.has(item.id)) map.set(item.id, item); });
-state.cards = Array.from(map.values()).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || "").localeCompare(a.id || ""));
-saveCards();
-render();
-} catch (e) {}
-}
-render();
-syncRemoteData();
-</script>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-badge">DJC</div><h1 class="brand-title">DayJaCh</h1></div>
+      <div class="top-actions">
+        <button id="langToggle" class="pill-btn" type="button">한 / En</button>
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="더보기">···</button>
+      </div>
+    </header>
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="단어 검색 (예: 力量 힘 強)">
+      <button id="clearSearch" class="clear-btn" type="button" aria-label="지우기">×</button>
+    </div>
+    <div id="tokenBar" class="token-bar"></div>
+    <main id="cardArea" class="scene"></main>
+    <nav class="nav-row">
+      <button id="prevBtn" class="nav-btn" type="button">◀ 이전</button>
+      <div id="navCount" class="nav-count">0 / 0</div>
+      <button id="nextBtn" class="nav-btn" type="button">다음 ▶</button>
+    </nav>
+  </div>
+
+  <div id="menuOverlay" class="overlay"><div class="sheet">
+    <h2 class="sheet-title"><span id="menuTitle">더보기 · 자료 관리</span><button id="closeMenu" class="icon-btn" type="button">×</button></h2>
+    <button id="pdfBtn" class="menu-btn primary" type="button"><span id="pdfLabel">단어장 PDF 다운로드 (인쇄 저장)</span><span>PDF</span></button>
+    <button id="exportJsonBtn" class="menu-btn" type="button"><span id="exportLabel">자료 내보내기 (JSON 파일)</span><span>↓</span></button>
+    <button id="copyJsonBtn" class="menu-btn" type="button"><span id="copyLabel">JSON 클립보드 복사</span><span>⧉</span></button>
+    <button id="openImportBtn" class="menu-btn" type="button"><span id="importOpenLabel">새 말씀 JSON 추가 / 불러오기</span><span>+</span></button>
+    <button id="syncBtn" class="menu-btn" type="button"><span id="syncLabel">data.json 최신 동기화</span><span>↺</span></button>
+  </div></div>
+
+  <div id="importOverlay" class="overlay"><div class="sheet">
+    <h2 class="sheet-title"><span id="importTitle">JSON 자료 추가</span><button id="closeImport" class="icon-btn" type="button">×</button></h2>
+    <p id="importHint" style="margin:0;font-size:13px;color:var(--muted);">매일 아침 받은 JSON 객체(또는 배열)를 붙여넣고 추가하세요.</p>
+    <textarea id="jsonInput" class="json-area" placeholder='[{"id":"2027-01-01","date":"2027-01-01",...}]'></textarea>
+    <button id="applyImportBtn" class="menu-btn primary" type="button"><span id="applyImportLabel">적용하고 저장하기</span><span>✓</span></button>
+  </div></div>
+
+  <section id="printSheet"></section>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const KEY = "dayjach_cards_v1";
+    const I18N = {
+      ko: { sp:"단어 검색 (예: 力量 힘 強)", fh:"탭하여 일본어 · 중국어 해설 보기", fb:"앞면 말씀으로 돌아가기", pr:"◀ 이전", nx:"다음 ▶", ja:"日本語", zh:"中文(간체)", tr:"자연스러운 해석", ch:"끊어 읽기 · 발음", vc:"핵심 한자 · 단어", pt:"핵심 문법 패턴 3개", ph:"일상생활 관련 표현", em:"일치하는 말씀 카드가 없습니다.", cl:"검색 지우기", ld:"말씀 데이터를 불러오는 중입니다...", mt:"더보기 · 자료 관리", pdf:"단어장 PDF 다운로드 (인쇄 저장)", ex:"자료 내보내기 (JSON 파일)", cp:"JSON 클립보드 복사", im:"새 말씀 JSON 추가 / 불러오기", sy:"data.json 최신 동기화", it:"JSON 자료 추가", ih:"매일 아침 받은 JSON 객체(또는 배열)를 붙여넣고 추가하세요.", ap:"적용하고 저장하기", mc:n=>`${n}건 일치`, okEx:"dayjach_data.json 저장 완료", okCp:"JSON 복사 완료", okIm:n=>`${n}건 저장 완료`, okSy:n=>`최신 ${n}건 동기화 완료`, bad:"올바른 JSON 형식이 아닙니다." },
+      en: { sp:"Search words (e.g. 力量 strength 強)", fh:"Tap for Japanese & Chinese breakdown", fb:"Back to front verse", pr:"◀ Prev", nx:"Next ▶", ja:"日本語", zh:"中文 (Simp.)", tr:"Translation", ch:"Chunked Reading", vc:"Key Kanji / Hanzi", pt:"3 Key Grammar Patterns", ph:"Everyday Expressions", em:"No matching cards found.", cl:"Clear search", ld:"Loading cards...", mt:"More · Data", pdf:"Download Vocab PDF (Print)", ex:"Export Data (JSON)", cp:"Copy JSON", im:"Add / Import JSON", sy:"Sync latest data.json", it:"Import JSON Cards", ih:"Paste a daily JSON object or array.", ap:"Apply & Save", mc:n=>`${n} match${n===1?"":"es"}`, okEx:"Exported dayjach_data.json", okCp:"Copied JSON", okIm:n=>`Saved ${n} card(s)`, okSy:n=>`Synced ${n} card(s)`, bad:"Invalid JSON format." }
+    };
+    const st = { cards:[], ui:"ko", back:"ja", q:"", i:0, flip:false, loading:true };
+    try { const qp = new URLSearchParams(location.search).get("lang"); if (qp==="ko"||qp==="en") st.ui=qp; else if ((navigator.language||"").toLowerCase().startsWith("en")) st.ui="en"; } catch(e){}
+    try { const raw = localStorage.getItem(KEY); if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) { st.cards=arr; st.loading=false; } } } catch(e){}
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st.cards)); } catch(e){} };
+    const toast = m => { const el=$("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2200); };
+    const toks = s => (s||"").toLowerCase().split(/[\s,.;:!?()[\]{}"'·/]+/).filter(Boolean);
+    const blob = c => [c.date,c.track,c.themeKo,c.themeEn,c.refKo,c.refEn,c.verseKo,c.verseEn,c.ja?.text,c.ja?.translation,...(c.ja?.chunks||[]).flatMap(x=>[x.text,x.reading,x.meaning]),...(c.ja?.vocab||[]).flatMap(x=>[x.word,x.reading,x.meaning]),...(c.ja?.patterns||[]),c.zh?.text,c.zh?.translation,...(c.zh?.chunks||[]).flatMap(x=>[x.text,x.pinyin,x.hangul,x.meaning]),...(c.zh?.vocab||[]).flatMap(x=>[x.word,x.pinyin,x.meaning]),...(c.zh?.phrases||[]).flatMap(x=>[x.text,x.pinyin,x.hangul,x.meaning])].filter(Boolean).join(" ").toLowerCase();
+    const list = () => { const ts=toks(st.q); return ts.length ? st.cards.filter(c=>{ const b=blob(c); return ts.every(t=>b.includes(t)); }) : st.cards; };
+
+    async function syncData(notify=false) {
+      try {
+        const res = await fetch("./data.json?t=" + Date.now(), { cache:"no-store" });
+        if (!res.ok) throw new Error(res.status);
+        const remote = await res.json();
+        if (!Array.isArray(remote) || !remote.length) throw new Error("empty");
+        const m = new Map();
+        remote.forEach(x => { if (x && x.id) m.set(x.id, x); });
+        st.cards.forEach(x => { if (x && x.id && !m.has(x.id)) m.set(x.id, x); });
+        st.cards = Array.from(m.values()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.id||"").localeCompare(a.id||""));
+        st.loading = false; save(); render();
+        if (notify) toast(I18N[st.ui].okSy(st.cards.length));
+      } catch(e) { st.loading = false; render(); if (notify) toast("data.json 불러오기 실패"); }
+    }
+
+    function render() {
+      const t = I18N[st.ui];
+      $("searchInput").placeholder=t.sp; $("prevBtn").textContent=t.pr; $("nextBtn").textContent=t.nx;
+      $("menuTitle").textContent=t.mt; $("pdfLabel").textContent=t.pdf; $("exportLabel").textContent=t.ex;
+      $("copyLabel").textContent=t.cp; $("importOpenLabel").textContent=t.im; $("syncLabel").textContent=t.sy;
+      $("importTitle").textContent=t.it; $("importHint").textContent=t.ih; $("applyImportLabel").textContent=t.ap;
+      $("langToggle").textContent = st.ui==="ko" ? "한 / En" : "En / 한";
+      $("clearSearch").classList.toggle("visible", st.q.length>0);
+      const filtered = list(), ts = toks(st.q);
+      $("tokenBar").innerHTML = ts.length ? ts.map(x=>`<span class="token-chip">#${esc(x)}</span>`).join("") + `<span class="token-count">${esc(t.mc(filtered.length))}</span>` : "";
+      if (st.i >= filtered.length) st.i = Math.max(0, filtered.length-1);
+      if (!filtered.length) {
+        $("cardArea").innerHTML = `<div class="empty-card"><div>${esc(st.loading?t.ld:t.em)}</div>${st.q?`<button id="ec" class="pill-btn" type="button">${esc(t.cl)}</button>`:""}</div>`;
+        const ec=$("ec"); if(ec) ec.onclick=()=>{ st.q=""; $("searchInput").value=""; st.i=0; st.flip=false; render(); };
+        $("navCount").textContent="0 / 0"; $("prevBtn").disabled=true; $("nextBtn").disabled=true; return;
+      }
+      const c = filtered[st.i], isJa = st.back==="ja";
+      const backHtml = isJa
+        ? `<p class="back-verse">${esc(c.ja?.text)}</p><div class="back-section"><div class="sec-label">${t.tr}</div><div class="chunk-sub" style="color:var(--text)">${esc(c.ja?.translation)}</div></div><div class="back-section"><div class="sec-label">${t.ch}</div>${(c.ja?.chunks||[]).map(x=>`<div class="chunk-item"><div class="chunk-main">${esc(x.text)}</div><div class="chunk-sub">${esc(x.reading)} · ${esc(x.meaning)}</div></div>`).join("")}</div><div class="back-section"><div class="sec-label">${t.vc}</div><div class="vocab-list">${(c.ja?.vocab||[]).map(v=>`<span class="vocab-chip"><strong>${esc(v.word)}</strong>(${esc(v.reading)}) ${esc(v.meaning)}</span>`).join("")}</div></div><div class="back-section"><div class="sec-label">${t.pt}</div><ul class="pattern-list">${(c.ja?.patterns||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`
+        : `<p class="back-verse">${esc(c.zh?.text)}</p><div class="back-section"><div class="sec-label">${t.tr}</div><div class="chunk-sub" style="color:var(--text)">${esc(c.zh?.translation)}</div></div><div class="back-section"><div class="sec-label">${t.ch}</div>${(c.zh?.chunks||[]).map(x=>`<div class="chunk-item"><div class="chunk-main">${esc(x.text)}</div><div class="chunk-sub">${esc(x.pinyin)} · ${esc(x.hangul)}</div><div class="chunk-sub">${esc(x.meaning)}</div></div>`).join("")}</div><div class="back-section"><div class="sec-label">${t.vc}</div><div class="vocab-list">${(c.zh?.vocab||[]).map(v=>`<span class="vocab-chip"><strong>${esc(v.word)}</strong>(${esc(v.pinyin)}) ${esc(v.meaning)}</span>`).join("")}</div></div><div class="back-section"><div class="sec-label">${t.ph}</div><ul class="pattern-list">${(c.zh?.phrases||[]).map(p=>`<li><strong>${esc(p.text)}</strong> (${esc(p.pinyin)} · ${esc(p.hangul)}) — ${esc(p.meaning)}</li>`).join("")}</ul></div>`;
+      $("cardArea").innerHTML = `<div id="fc" class="card-3d ${st.flip?"is-flipped":""}"><div id="cf" class="card-face card-front"><div class="meta-row"><span class="date-tag">${esc(c.date)} (${esc(c.weekday||"")}) · ${esc(c.progress||"")}</span><span class="theme-pill">${esc(st.ui==="ko"?c.themeKo:c.themeEn)}</span></div><div class="front-body"><h2 class="ref-title">${esc(st.ui==="ko"?c.refKo:c.refEn)}</h2><p class="verse-ko">${esc(c.verseKo)}</p><p class="verse-en">${esc(c.verseEn)}</p></div><div class="flip-hint">${t.fh}</div></div><div class="card-face card-back"><div class="lang-tabs"><button id="tJa" class="lang-tab ${isJa?"active":""}" type="button">${t.ja}</button><button id="tZh" class="lang-tab ${!isJa?"active":""}" type="button">${t.zh}</button></div>${backHtml}<button id="fb" class="flip-back-btn" type="button">${t.fb}</button></div></div>`;
+      $("cf").onclick=()=>{ st.flip=true; $("fc").classList.add("is-flipped"); };
+      $("fb").onclick=()=>{ st.flip=false; $("fc").classList.remove("is-flipped"); };
+      $("tJa").onclick=()=>{ st.back="ja"; render(); };
+      $("tZh").onclick=()=>{ st.back="zh"; render(); };
+      $("navCount").textContent=`${st.i+1} / ${filtered.length}`;
+      $("prevBtn").disabled=st.i<=0; $("nextBtn").disabled=st.i>=filtered.length-1;
+    }
+
+    function buildPrint() {
+      $("printSheet").innerHTML = `<div class="print-header"><h1>DayJaCh — 일본어 · 중국어(간체) 말씀 단어장</h1><p>${new Date().toISOString().slice(0,10)} · 총 ${st.cards.length}개</p></div>` + st.cards.map(c=>`<div class="print-block"><h2>${esc(c.date)} · ${esc(c.refKo)} (${esc(c.refEn)}) — ${esc(c.themeKo)}</h2><table class="print-table"><thead><tr><th>언어</th><th>단어/표현</th><th>읽기/병음</th><th>뜻</th></tr></thead><tbody>${(c.ja?.vocab||[]).map(v=>`<tr><td>日本語</td><td><b>${esc(v.word)}</b></td><td>${esc(v.reading)}</td><td>${esc(v.meaning)}</td></tr>`).join("")}${(c.zh?.vocab||[]).map(v=>`<tr><td>中文</td><td><b>${esc(v.word)}</b></td><td>${esc(v.pinyin)}</td><td>${esc(v.meaning)}</td></tr>`).join("")}${(c.zh?.phrases||[]).map(p=>`<tr><td>中文 회화</td><td><b>${esc(p.text)}</b></td><td>${esc(p.pinyin)} (${esc(p.hangul)})</td><td>${esc(p.meaning)}</td></tr>`).join("")}</tbody></table></div>`).join("");
+    }
+
+    $("langToggle").onclick=()=>{ st.ui=st.ui==="ko"?"en":"ko"; render(); };
+    $("searchInput").oninput=e=>{ st.q=e.target.value; st.i=0; st.flip=false; render(); };
+    $("clearSearch").onclick=()=>{ st.q=""; $("searchInput").value=""; st.i=0; st.flip=false; render(); };
+    $("prevBtn").onclick=()=>{ if(st.i>0){ st.i--; st.flip=false; render(); } };
+    $("nextBtn").onclick=()=>{ if(st.i<list().length-1){ st.i++; st.flip=false; render(); } };
+    $("menuBtn").onclick=()=>$("menuOverlay").classList.add("open");
+    $("closeMenu").onclick=()=>$("menuOverlay").classList.remove("open");
+    $("menuOverlay").onclick=e=>{ if(e.target.id==="menuOverlay") e.target.classList.remove("open"); };
+    $("pdfBtn").onclick=()=>{ $("menuOverlay").classList.remove("open"); buildPrint(); setTimeout(()=>window.print(),100); };
+    $("exportJsonBtn").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(st.cards,null,2)],{type:"application/json"})); a.download="dayjach_data.json"; a.click(); $("menuOverlay").classList.remove("open"); toast(I18N[st.ui].okEx); };
+    $("copyJsonBtn").onclick=()=>{ const s=JSON.stringify(st.cards,null,2); (navigator.clipboard?.writeText(s)||Promise.reject()).then(()=>toast(I18N[st.ui].okCp)).catch(()=>{ const ta=document.createElement("textarea"); ta.value=s; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); toast(I18N[st.ui].okCp); }); $("menuOverlay").classList.remove("open"); };
+    $("openImportBtn").onclick=()=>{ $("menuOverlay").classList.remove("open"); $("importOverlay").classList.add("open"); };
+    $("closeImport").onclick=()=>$("importOverlay").classList.remove("open");
+    $("importOverlay").onclick=e=>{ if(e.target.id==="importOverlay") e.target.classList.remove("open"); };
+    $("syncBtn").onclick=()=>{ $("menuOverlay").classList.remove("open"); syncData(true); };
+    $("applyImportBtn").onclick=()=>{ try { const p=JSON.parse($("jsonInput").value.trim()); const arr=Array.isArray(p)?p:[p]; let n=0; arr.forEach(x=>{ if(!x?.id||!x?.refKo) return; const i=st.cards.findIndex(c=>c.id===x.id); if(i>=0) st.cards[i]=x; else st.cards.unshift(x); n++; }); if(!n) throw 0; save(); $("importOverlay").classList.remove("open"); $("jsonInput").value=""; st.i=0; st.flip=false; render(); toast(I18N[st.ui].okIm(n)); } catch(e){ toast(I18N[st.ui].bad); } };
+    render(); syncData(false);
+  </script>
 </body>
 </html>
